@@ -3,13 +3,13 @@ fb_download_directory:/home/root/Downloads
 fb_xochitl_restart_command:systemctl restart remux
 
 scale:150
-enable_javascript:0
+enable_javascript:1
 
 fb_face_sans_serif:/opt/share/fonts/ttf-dejavu/DejaVuSans.ttf
 fb_face_sans_serif_bold:/opt/share/fonts/ttf-dejavu/DejaVuSans-Bold.ttf
 fb_face_sans_serif_italic:/opt/share/fonts/ttf-dejavu/DejaVuSans-Oblique.ttf
 fb_face_sans_serif_italic_bold:/opt/share/fonts/ttf-dejavu/DejaVuSans-BoldOblique.ttf
-fb_face_serif:/opt/share/fonts/ttf-dejavu/DejaVuSansMono.ttf
+fb_face_serif:/opt/share/fonts/ttf-dejavu/DejaVuSerif.ttf
 fb_face_serif_bold:/opt/share/fonts/ttf-dejavu/DejaVuSerif-Bold.ttf
 fb_face_cursive:/opt/share/fonts/ttf-dejavu/DejaVuSerif-Italic.ttf
 fb_face_monospace:/opt/share/fonts/ttf-dejavu/DejaVuSansMono.ttf

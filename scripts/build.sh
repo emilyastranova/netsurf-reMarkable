@@ -25,6 +25,18 @@ export PKG_CONFIG_LIBDIR="$PKG_CONFIG_LIBDIR:$SYSROOT/usr/local/lib/pkgconfig"
 # For local development, you can clone any repository into target workspace
 # before running this script
 ns-clone
+
+# Fixes for libraries which are not forked. Leaves already patched sources alone.
+for PATCH in $SCRIPTPATH/patches/*.patch; do
+    REPO=$TARGET_WORKSPACE/$(basename $PATCH .patch)
+    if git -C $REPO apply --reverse --check $PATCH 2> /dev/null; then
+        echo "Already applied: $(basename $PATCH)"
+    else
+        echo "Applying $(basename $PATCH)"
+        git -C $REPO apply $PATCH || exit 1
+    fi
+done
+
 ns-make-tools install
 ns-make-libs install
 
@@ -33,8 +45,8 @@ cd $TARGET_WORKSPACE/netsurf/
 # Would probably be nicer to to pkg_config libevdev in the netsurf Makefile,
 # but we are re-pulling that Makefile every build.
 # This works for now.
-export LDFLAGS="$LDFLAGS -levdev -lpthread"
+export LDFLAGS="$LDFLAGS -levdev -lpthread -ldl"
 
 export CC="arm-remarkable-linux-gnueabihf-gcc"
 export STRIP="arm-remarkable-linux-gnueabihf-strip"
-$MAKE TARGET=framebuffer NETSURF_FB_FONTLIB=freetype NETSURF_STRIP_BINARY=YES NETSURF_USE_LIBICONV_PLUG=NO NETSURF_USE_DUKTAPE=NO NETSURF_REMARKABLE=YES
+$MAKE $USE_CPUS TARGET=framebuffer NETSURF_USE_WEBP=YES NETSURF_FB_FONTLIB=freetype NETSURF_STRIP_BINARY=YES NETSURF_USE_LIBICONV_PLUG=NO NETSURF_USE_DUKTAPE=YES NETSURF_REMARKABLE=YES

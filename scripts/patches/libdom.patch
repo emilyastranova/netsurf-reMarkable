@@ -1,0 +1,36 @@
+diff --git a/src/core/element.c b/src/core/element.c
+index 3b031a0..550fe0d 100644
+--- a/src/core/element.c
++++ b/src/core/element.c
+@@ -1670,6 +1670,15 @@ dom_exception _dom_element_set_attr(struct dom_element *element,
+ 		if (err != DOM_NO_ERR)
+ 			return err;
+ 
++		/* The classes are cached, bring them up to date */
++		if (namespace == NULL && dom_string_isequal(name,
++				element->base.owner->class_string)) {
++			err = _dom_element_create_classes(element,
++					dom_string_data(value));
++			if (err != DOM_NO_ERR)
++				return err;
++		}
++
+ 		success = true;
+ 		err = _dom_dispatch_subtree_modified_event(doc,
+ 				(dom_event_target *) e, &success);
+diff --git a/src/core/node.c b/src/core/node.c
+index 1218742..9cf2996 100644
+--- a/src/core/node.c
++++ b/src/core/node.c
+@@ -2457,8 +2457,9 @@ dom_exception _dom_node_dispatch_event(dom_event_target *et,
+ 	ntargets_allocated = 0;
+ 	ntargets = 0;
+ 
+-	/* Add interested event listeners to array */
+-	for (; target != NULL; target = target->parent) {
++	/* Add interested event listeners to array. The target itself is not
++	 * included: it is dealt with once, in the target phase. */
++	for (target = target->parent; target != NULL; target = target->parent) {
+ 		struct listener_entry *le = target->eti.listeners;
+ 		bool target_has_listener = false;
+ 

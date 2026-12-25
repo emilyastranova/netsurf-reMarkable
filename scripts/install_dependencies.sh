@@ -78,3 +78,15 @@ export DEBIAN_FRONTEND=noninteractive \
     && make install \
     && cd .. \
     && rm -rf libjpeg-turbo || exit 1
+
+# Build libwebp 1.6.0
+export DEBIAN_FRONTEND=noninteractive \
+    && git clone --depth 1 -b v1.6.0 https://github.com/webmproject/libwebp libwebp \
+    && cd libwebp \
+    && test "$(git rev-parse HEAD)" = 4fa21912338357f89e4fd51cf2368325b59e9bd9 \
+    && ./autogen.sh \
+    && ./configure --prefix=/usr --host="$CHOST" --enable-static --disable-shared --disable-png --disable-jpeg --disable-tiff --disable-gif --disable-gl --disable-sdl --disable-wic \
+    && make -j $(nproc) \
+    && DESTDIR="$SYSROOT" make install \
+    && cd .. \
+    && rm -rf libwebp || exit 1
