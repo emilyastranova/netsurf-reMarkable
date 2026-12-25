@@ -1,34 +1,40 @@
-# NetSurf-reMarkable [![Build for reMarkable](https://github.com/alex0809/netsurf-reMarkable/actions/workflows/build.yml/badge.svg)](https://github.com/alex0809/netsurf-reMarkable/actions/workflows/build.yml)[![rm1](https://img.shields.io/badge/rM1-supported-green)](https://remarkable.com/store/remarkable)[![rm2](https://img.shields.io/badge/rM2-supported-green)](https://remarkable.com/store/remarkable-2)[![opkg](https://img.shields.io/badge/OPKG-netsurf-blue)](https://toltec-dev.org/)
+# NetSurf-reMarkable
 
-> **_NOTE:_**  I no longer own a reMarkable, so I'm not continuing to maintain this repository, as I can't validate any changes.
+This is a fork of [alex0809/netsurf-reMarkable](https://github.com/alex0809/netsurf-reMarkable) by Alex Friesenhahn, who did the work of bringing NetSurf to the reMarkable and no longer maintains it. The original is archived.
 
 NetSurf is a lightweight and portable open-source web browser. This project adapts NetSurf for the reMarkable E Ink tablet.
 This repository contains the code for to building and releasing new versions.
 
+## What is different in this fork
+
+- JavaScript is built in and turned on.
+- Pages update when a script changes them, so simple web games and other interactive pages work. Only the part of the screen that changed is refreshed.
+- More for scripts to use: `querySelector`, `classList`, `dataset`, `localStorage`, focus, keyboard and form events, element sizes and scrolling.
+- WebP images.
+- Elements with a fixed position stay in place while the page scrolls, and can be tapped.
+- Text keeps its spacing at any scale, symbols missing from one font come from another, and dotted and dashed lines are drawn.
+- Form controls line up with the text beside them.
+
+### Known limits
+
+- Only tested on a reMarkable 2. The original supports the reMarkable 1 too, but this fork has not been tried on it.
+- There is no flexbox or grid layout, so some modern pages look plain or cramped.
+- Pages with frames do not update when a script changes them.
+- Elements a script creates may stay in memory after the script is done with them, so memory use grows slowly on a page that makes many. Closing the browser clears it.
+
 ## Installation
 
-### Toltec
+There are no ready-made downloads of this fork yet: [build it](#local-build-and-installation).
+`opkg install netsurf` from [Toltec](https://toltec-dev.org) and the releases of the original repository install the original version, without the changes above.
 
-You can install neturf with [Toltec](https://toltec-dev.org) using the following command:
+If you already have NetSurf from Toltec, you can replace just its binary after building. Keep a copy of the old one:
 
 ```
-opkg install netsurf
+ssh root@10.11.99.1 cp /opt/bin/netsurf /opt/bin/netsurf.bak
+scp build/netsurf/nsfb root@10.11.99.1:/opt/bin/netsurf
 ```
 
-### Github Release
-
-On the [releases page](https://github.com/alex0809/netsurf-reMarkable/releases), you can find the latest release.
-The release assets contain a file `netsurf_[version]_rmall.ipk` that allows for easy installation on device.
-
-Example commands to download and install the ipk file:
-```
-version=0.4
-wget https://github.com/alex0809/netsurf-reMarkable/releases/download/v$version/netsurf_$version-1_rmall.ipk
-scp netsurf_$version-1_rmall.ipk root@10.11.99.1:
-ssh root@remarkable opkg install netsurf_$version-1_rmall.ipk
-```
-
-To install a different release change the `version=` line to the version number for the release you wish to install.
+Then set `enable_javascript:1` in `/opt/usr/share/netsurf/Choices` to turn on JavaScript.
 
 ## Usage
 
@@ -87,4 +93,7 @@ After the build is complete, you can can start the container with `make clangd-s
 ## Related repositories
 
 - [libnsfb-reMarkable](https://github.com/alex0809/libnsfb-reMarkable): fork of libnsfb with reMarkable-specific code for drawing to the screen and input handling
-- [netsurf-base-reMarkable](https://github.com/alex0809/netsurf-base-reMarkable): fork of netsurf, with modifications to make it work better on the reMarkable
+- [netsurf-base-reMarkable](https://github.com/emilyastranova/netsurf-base-reMarkable/tree/live-updates): the browser code of this fork, on the `live-updates` branch
+- [alex0809/netsurf-base-reMarkable](https://github.com/alex0809/netsurf-base-reMarkable): the fork of netsurf that it is based on
+
+Small fixes to libdom, libcss and nsgenbind are in [scripts/patches](scripts/patches) and are applied during the build.
