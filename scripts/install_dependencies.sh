@@ -90,3 +90,7 @@ export DEBIAN_FRONTEND=noninteractive \
     && DESTDIR="$SYSROOT" make install \
     && cd .. \
     && rm -rf libwebp || exit 1
+
+# The base image has shared versions of these, which the linker prefers over
+# the static ones built above. The device may not have them.
+find "$SYSROOT" \( -name "libcurl.so*" -o -name "libssl.so*" -o -name "libcrypto.so*" \) -delete
